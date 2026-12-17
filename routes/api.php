@@ -39,4 +39,36 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('api.profile.update');
 
+    Route::get('/admin/dashboard', function () {
+        return response()->json([
+            'message' => 'Welcome to Admin Dashboard',
+        ]);
+    })->middleware('role:admin')
+      ->name('api.admin.dashboard');
+
+    Route::get('/editor/dashboard', function () {
+        return response()->json([
+            'message' => 'Welcome to Editor Dashboard',
+        ]);
+    })->middleware('role:admin,editor')
+      ->name('api.editor.dashboard');
+
+    Route::get('/users', function () {
+        return response()->json([
+            'message' => 'User list accessed successfully.',
+        ]);
+    })->middleware('permission:view-users');
+
+    Route::post('/users', function () {
+        return response()->json([
+            'message' => 'User created successfully.',
+        ]);
+    })->middleware('permission:create-users');
+
+    Route::put('/users/{id}', function ($id) {
+        return response()->json([
+            'message' => "User {$id} updated successfully.",
+        ]);
+    })->middleware('permission:edit-users');
+
 });
