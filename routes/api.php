@@ -14,6 +14,9 @@ Route::post('/login', [AuthController::class, 'login'])
 
 Route::post('/forgot-password', [PasswordController::class, 'forgot'])
     ->name('api.password.forgot');
+
+Route::post('/reset-password', [PasswordController::class, 'reset'])
+    ->name('api.password.reset');
     
 Route::middleware('auth:sanctum')->group(function () {
 

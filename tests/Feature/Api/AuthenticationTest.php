@@ -21,10 +21,18 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(201);
 
         $response->assertJsonStructure([
-            'user',
-            'token',
-            'token_type',
+            'success',
+            'message',
+            'data' => [
+                'user',
+                'token',
+                'token_type',
+            ],
         ]);
+
+        $response->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'User registered successfully.')
+            ->assertJsonPath('data.token_type', 'Bearer');
 
         $this->assertDatabaseHas('users', [
             'email' => 'newuser@example.com',
@@ -82,9 +90,13 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
 
         $response->assertJsonStructure([
-            'user',
-            'token',
-            'token_type',
+            'success',
+            'message',
+            'data' => [
+                'user',
+                'token',
+                'token_type',
+            ],
         ]);
     }
 
@@ -155,7 +167,9 @@ class AuthenticationTest extends TestCase
         $logoutResponse->assertStatus(200);
 
         $logoutResponse->assertJson([
+            'success' => true,
             'message' => 'Logged out successfully.',
+            'data' => null,
         ]);
 
         // Verify that the token has been deleted.
@@ -172,6 +186,48 @@ class AuthenticationTest extends TestCase
             'Authorization',
             'Bearer ' . $token
         )->getJson('/api/user')->assertStatus(401);
+    }
+
+
+    public function test_logout_all_revokes_all_user_tokens(): void
+    {
+        $user = User::factory()->create();
+
+        // Create multiple API tokens for the same user.
+        $user->createToken('token-one');
+        $user->createToken('token-two');
+        $user->createToken('token-three');
+
+        // Create a token belonging to another user.
+        $anotherUser = User::factory()->create();
+        $anotherUser->createToken('another-user-token');
+
+        // Authenticate and request logout from all sessions.
+        $token = $user->createToken('current-token')->plainTextToken;
+
+        $response = $this->withHeader(
+            'Authorization',
+            'Bearer ' . $token
+        )->postJson('/api/logout-all');
+
+        $response->assertStatus(200);
+
+        $response->assertJson([
+            'success' => true,
+            'message' => 'All sessions have been logged out.',
+            'data' => null,
+        ]);
+
+        // Verify that all tokens belonging to this user are deleted.
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+        ]);
+
+        // Verify that another user's token remains untouched.
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_id' => $anotherUser->id,
+            'name' => 'another-user-token',
+        ]);
     }
 
 }

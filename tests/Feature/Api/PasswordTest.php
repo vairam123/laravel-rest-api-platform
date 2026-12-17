@@ -33,8 +33,10 @@ class PasswordTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
+                'success' => true,
                 'message' => 'Password changed successfully. Please log in again.',
-            ]);
+                'data' => null,
+        ]);
 
         $this->assertTrue(
             Hash::check('NewPassword123', $user->fresh()->password)

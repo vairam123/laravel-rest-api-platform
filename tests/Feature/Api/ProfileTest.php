@@ -23,9 +23,11 @@ class ProfileTest extends TestCase
         $response = $this->getJson('/api/profile');
 
         $response->assertStatus(200)
-            ->assertJsonPath('user.id', $user->id)
-            ->assertJsonPath('user.name', $user->name)
-            ->assertJsonPath('user.email', $user->email);
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Profile retrieved successfully.')
+            ->assertJsonPath('data.id', $user->id)
+            ->assertJsonPath('data.name', $user->name)
+            ->assertJsonPath('data.email', $user->email);
     }
 
     /**
@@ -43,9 +45,9 @@ class ProfileTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonPath('message', 'Profile updated successfully.')
-            ->assertJsonPath('user.name', 'Updated User')
-            ->assertJsonPath('user.email', 'updated@example.com');
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.name', 'Updated User')
+            ->assertJsonPath('data.email', 'updated@example.com');
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
