@@ -1,8 +1,8 @@
 # Laravel REST API Platform
 
-A secure and extensible REST API application built with **Laravel 12**, **PHP 8.2+**, and **Laravel Sanctum**.
+A secure, extensible REST API application built with **Laravel 12**, **PHP 8.2+**, **Laravel Sanctum**, and **MySQL**.
 
-This project demonstrates REST API development practices, token-based authentication, password management, request validation, and automated testing.
+This project demonstrates professional REST API development practices, including token-based authentication, password management, role-based access control (RBAC), permission-based authorization, API security, request validation, and automated testing.
 
 ## Features
 
@@ -12,32 +12,66 @@ This project demonstrates REST API development practices, token-based authentica
 - Token-based authentication using Laravel Sanctum
 - Logout (revoke current API token)
 - Logout from all devices (revoke all API tokens)
-- Authenticated user details
+- Retrieve authenticated user details
 
 ### Password Management
 - Change password with current password verification
 - Password confirmation and strength validation
 - Revoke existing API tokens after password change
 - Forgot password functionality
-- Password reset notification
+- Password reset using reset tokens
+- Password reset notifications
 
 ### User Profile
 - Retrieve authenticated user profile
 - Update user profile
 
+### Role-Based Access Control (RBAC)
+- Role-based access management
+- Permission-based authorization
+- Admin role
+- Editor role
+- Protected admin dashboard
+- Protected editor dashboard
+- Access control for user management operations
+- Unauthorized access handling
+
+### User Management
+- Retrieve users
+- Create users
+- Update users
+- Authorization-based access control
+
 ### Security
 - Laravel Sanctum authentication middleware
-- Request validation
+- API request validation
 - Protected API routes
 - Password hashing
 - API token revocation
+- Rate limiting for authentication endpoints
+- Rate limiting for password reset endpoints
+- Role and permission checks
+
+### API Documentation
+- Swagger/OpenAPI documentation
+- Interactive Swagger UI
+- Documented API endpoints
+
+### Postman Collection
+- Postman collection exported in Collection v2.1 JSON format
+- API request examples for testing
+- Authentication and authorization testing
+- RBAC endpoint testing
 
 ### Automated Testing
 - PHPUnit feature tests
 - Authentication testing
 - Password management testing
-- Validation testing
-- API token revocation testing
+- RBAC testing
+- Authorization testing
+- API validation testing
+- Rate limiting testing
+- Token revocation testing
 
 ## Technology Stack
 
@@ -49,6 +83,9 @@ This project demonstrates REST API development practices, token-based authentica
 | MySQL | 8.x recommended |
 | PHPUnit | 11.x |
 | Composer | Dependency management |
+| Swagger / OpenAPI | API documentation |
+| Postman | API testing |
+| Git | Version control |
 
 ## Installation
 
@@ -56,9 +93,6 @@ This project demonstrates REST API development practices, token-based authentica
 
 ```bash
 git clone https://github.com/vairam123/laravel-rest-api-platform.git
-```
-
-```bash
 cd laravel-rest-api-platform
 ```
 
@@ -74,7 +108,7 @@ composer install
 copy .env.example .env
 ```
 
-Generate application key:
+Generate the application key:
 
 ```bash
 php artisan key:generate
@@ -82,7 +116,7 @@ php artisan key:generate
 
 ### 4. Configure database
 
-Update the following settings in your `.env` file:
+Update the database configuration in your `.env` file:
 
 ```env
 DB_CONNECTION=mysql
@@ -95,11 +129,13 @@ DB_PASSWORD=
 
 Create the database before running migrations.
 
-### 5. Run migrations
+### 5. Run migrations and seeders
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
 ```
+
+The database seeder creates the initial application data, including configured roles and permissions.
 
 ### 6. Start the development server
 
@@ -115,31 +151,49 @@ http://127.0.0.1:8000/api
 
 ## API Endpoints
 
-All endpoints use the `/api` prefix.
+All API endpoints use the `/api` prefix.
 
 ### Authentication
 
-| Method | Endpoint | Authentication |
+| Method | Endpoint | Access |
 |---|---|---|
 | POST | `/api/register` | Public |
 | POST | `/api/login` | Public |
-| POST | `/api/logout` | Required |
-| POST | `/api/logout-all` | Required |
-| GET | `/api/user` | Required |
+| GET | `/api/user` | Authenticated |
+| POST | `/api/logout` | Authenticated |
+| POST | `/api/logout-all` | Authenticated |
 
 ### Password Management
 
-| Method | Endpoint | Authentication |
+| Method | Endpoint | Access |
 |---|---|---|
-| POST | `/api/change-password` | Required |
+| POST | `/api/change-password` | Authenticated |
 | POST | `/api/forgot-password` | Public |
+| POST | `/api/reset-password` | Public |
 
 ### User Profile
 
-| Method | Endpoint | Authentication |
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | `/api/profile` | Required |
-| PUT | `/api/profile` | Required |
+| GET | `/api/profile` | Authenticated |
+| PUT | `/api/profile` | Authenticated |
+
+### Role-Based Access Control
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/admin/dashboard` | Admin |
+| GET | `/api/editor/dashboard` | Editor |
+
+### User Management
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/users` | Authenticated / authorized |
+| POST | `/api/users` | Authenticated / authorized |
+| PUT | `/api/users/{id}` | Authenticated / authorized |
+
+Actual access is determined by the application's role and permission middleware.
 
 ## Authentication
 
@@ -154,33 +208,60 @@ Authorization: Bearer YOUR_API_TOKEN
 Accept: application/json
 ```
 
-## Change Password Example
+## Role-Based Access Control
 
-**Endpoint**
+The application implements role-based and permission-based authorization.
 
-```http
-POST /api/change-password
+Users are assigned roles, and access to protected resources is controlled through authorization checks.
+
+The implemented roles include:
+
+- **Admin:** Access to administrator functionality.
+- **Editor:** Access to editor functionality.
+
+Protected dashboard endpoints demonstrate role-based access control.
+
+Unauthorized requests receive an appropriate HTTP authorization response.
+
+## API Documentation
+
+Swagger/OpenAPI documentation is available through the interactive Swagger UI.
+
+Local URL:
+
+```text
+http://127.0.0.1:8000/api/documentation
 ```
 
-**Request body**
+Generate or refresh API documentation:
 
-```json
-{
-    "current_password": "OldPassword123",
-    "password": "NewPassword123",
-    "password_confirmation": "NewPassword123"
-}
+```bash
+php artisan l5-swagger:generate
 ```
 
-**Successful response**
+## Postman Collection
 
-```json
-{
-    "message": "Password changed successfully. Please log in again."
-}
-```
+The project includes an exported Postman collection in **Collection v2.1 JSON format**.
 
-Existing API tokens are revoked after a successful password change.
+The collection can be imported into Postman to test:
+
+- User registration and login
+- Sanctum token authentication
+- Password management
+- User profile operations
+- Admin and Editor dashboard access
+- User management
+- Role-based authorization
+
+Import the exported `.postman_collection.json` file from the project repository into Postman.
+
+[Download Postman Collection](./Laravel%20REST%20API%20Platform.postman_collection.json)
+
+## Rate Limiting
+
+The application uses Laravel's request throttling middleware to protect sensitive API endpoints.
+
+Rate limiting is configured for authentication and password-related operations to reduce abuse and unauthorized access attempts.
 
 ## Running Automated Tests
 
@@ -190,55 +271,49 @@ Run the complete test suite:
 php artisan test
 ```
 
-Run password-related tests:
+Run individual test classes when required:
 
 ```bash
+php artisan test --filter=AuthenticationTest
 php artisan test --filter=PasswordTest
+php artisan test --filter=RoleBasedAccessTest
 ```
 
-### Current Test Results
-
-- **27 tests passed**
-- **79 assertions passed**
-
-The test suite covers authentication, password management, validation, notifications, and token revocation.
+The automated test suite covers authentication, password management, authorization, RBAC, validation, and rate limiting.
 
 ## Project Structure
 
 ```text
 app/
- ├── Http/
- │   └── Controllers/
- │       └── Api/
- └── Models/
+├── Http/
+│   └── Controllers/
+│       └── Api/
+├── Models/
 
 database/
- ├── factories/
- ├── migrations/
- └── seeders/
+├── factories/
+├── migrations/
+└── seeders/
 
 routes/
- └── api.php
+└── api.php
 
 tests/
- ├── Feature/
- └── Unit/
+├── Feature/
+└── Unit/
 ```
 
 ## Future Enhancements
 
 - Email verification
-- Role-based access control
-- API rate limiting improvements
-- API documentation using Swagger/OpenAPI
+- CI/CD integration using GitHub Actions
 - Additional integration and security tests
-- CI/CD pipeline using GitHub Actions
 
 ## Author
 
 **Vairam Prakash**
 
-Laravel | PHP | REST API Development
+Laravel | PHP | REST API Development | API Security | RBAC
 
 ## Repository
 
